@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بنك أسئلة الاقتصاد الجزئي</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+            --hover-bg: #eff6ff;
+            --success: #16a34a;
+            --success-bg: #dcfce7;
+            --danger: #dc2626;
+            --danger-bg: #fee2e2;
+            --badge-bg: #e0e7ff;
+            --badge-text: #1d4ed8;
+        }
+
+        body.dark-mode {
+            --primary: #3b82f6;
+            --primary-dark: #1e3a8a;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f1f5f9;
+            --border: #334155;
+            --hover-bg: #1e3a8a;
+            --success: #4ade80;
+            --success-bg: rgba(22, 163, 74, 0.2);
+            --danger: #f87171;
+            --danger-bg: rgba(220, 38, 38, 0.2);
+            --badge-bg: rgba(59, 130, 246, 0.2);
+            --badge-text: #93c5fd;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            line-height: 1.7;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.15);
+            position: relative;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 1.2rem;
+            left: 1.2rem;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.9rem;
+            backdrop-filter: blur(4px);
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        header h1 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.8rem;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.4rem 1rem;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 240px;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .search-box:focus {
+            outline: 2px solid var(--primary);
+            border-color: transparent;
+        }
+
+        .reset-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .reset-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .question-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border: 1px solid var(--border);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
+
+        .q-num {
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 1.05rem;
+        }
+
+        .q-type-badge {
+            background: var(--badge-bg);
+            color: var(--badge-text);
+            padding: 0.2rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .q-text {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.8rem;
+        }
+
+        .option-btn {
+            padding: 0.8rem 1rem;
+            border: 2px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            border-radius: 8px;
+            text-align: right;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: var(--hover-bg);
+        }
+
+        .option-btn.correct {
+            border-color: var(--success);
+            background: var(--success-bg);
+            color: var(--success);
+        }
+
+        .option-btn.wrong {
+            border-color: var(--danger);
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        @media (max-width: 600px) {
+            .theme-toggle {
+                position: static;
+                margin-bottom: 1rem;
+                display: inline-block;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">🌙 الوضع الليلي</button>
+    <h1>بنك أسئلة مادة الاقتصاد الجزئي</h1>
+    <p>اختبار تفاعلي شامل بترتيب عشوائي مع التصحيح الفوري</p>
+    <div class="stats-bar">
+        <div class="stat-badge">النتيجة: <span id="score">0</span> / <span id="answered">0</span></div>
+        <div class="stat-badge">إجمالي الأسئلة: 107</div>
+    </div>
+</header>
+
+<div class="container">
+    <div class="controls">
+        <input type="text" id="searchInput" class="search-box" placeholder="ابحث في الأسئلة..." onkeyup="filterQuestions()">
+        <button class="reset-btn" onclick="resetAndShuffle()">🔀 خلط الأسئلة وإعادة الضبط</button>
+    </div>
+
+    <div id="questions-container"></div>
+</div>
+
+<script>
+    const tfQuestions = [
+        { q: "علم الاجتماع هو العلم الذي يدرس الاستغلال الأفضل والأمثل للموارد الإنتاجية المتوفرة لإشباع أكبر قدر من الحاجات الإنسانية.", ans: false },
+        { q: "علم الاقتصاد هو علم اجتماعي (يدرس السلوك الإنساني).", ans: true },
+        { q: "لا توجد علاقة بين علم الاقتصاد وعلم إدارة الأعمال.", ans: false },
+        { q: "أكثر المشاكل التي يواجهها رجل السياسة هي المشاكل الاقتصادية.", ans: true },
+        { q: "الاقتصاد الكلي غير معني بالأداء الشامل للاقتصاد الوطني.", ans: false },
+        { q: "تتميز المشكلة الاقتصادية بصفة العمومية.", ans: true },
+        { q: "الحاجات الكمالية هي مجموع الرغبات الإنسانية التي لا تحتمل التأجيل في إشباعها.", ans: false },
+        { q: "من خصائص الحاجة الإنسانية القابلية للإشباع.", ans: true },
+        { q: "تتميز الموارد الإنتاجية بأن لها استخدامات بديلة.", ans: true },
+        { q: "السلع الاقتصادية هي التي توجد بكميات محدودة بالنسبة للحاجة إليها.", ans: true },
+        { q: "الثروة القومية هي رصيد السلع الاقتصادية التي يملكها الفرد في وقت معين.", ans: false },
+        { q: "من أهداف النظام الاقتصادي معالجة المشكلة الاقتصادية.", ans: true },
+        { q: "تفرض ندرة الموارد أو وفرتها على المجتمع أسلوباً خاصاً في الإدارة والتوزيع.", ans: true },
+        { q: "العادات والتقاليد الاجتماعية تؤثر في سلوك الأفراد الاقتصادي.", ans: true },
+        { q: "أول نظام اقتصادي عرفته البشرية هو النظام الاشتراكي.", ans: false },
+        { q: "من مميزات الاقتصاد التقليدي بساطة القوانين.", ans: true },
+        { q: "يقوم النظام الرأسمالي على مبدأ الحرية الاقتصادية والبحث عن الربح.", ans: true },
+        { q: "من عيوب النظام الاقتصادي الاشتراكي سوء توزيع الدخل أو الثروة.", ans: false },
+        { q: "من أهداف النظام الاشتراكي تحقيق المساواة الاجتماعية.", ans: true },
+        { q: "الاقتصاد المختلط هو مزيج يجمع بين الاقتصاد الرأسمالي والاقتصاد الاشتراكي.", ans: true },
+        { q: "الرغبة المجردة في شراء سلعة دون توافر القدرة الشرائية تُعد طلباً فعالاً.", ans: false },
+        { q: "التحرك من نقطة إلى أخرى على منحنى الطلب سببه تغير السعر فقط.", ans: true },
+        { q: "سلع جيفن تُعد استثناءً على قانون الطلب.", ans: true },
+        { q: "ارتفاع سعر السيارة يزيد الطلب على الإطارات.", ans: false },
+        { q: "كلما زاد عدد مستهلكي سلعة معينة زاد الطلب عليها.", ans: true },
+        { q: "لا يؤثر تغيير أذواق المستهلكين على الكميات المطلوبة من السلع.", ans: false },
+        { q: "زيادة تكاليف الإنتاج تؤدي إلى انخفاض الكمية المعروضة.", ans: true },
+        { q: "كلما زاد عدد منتجي السلعة زادت الكميات المعروضة منها.", ans: true },
+        { q: "يتحقق توازن السوق عند تساوي الكمية المطلوبة مع الكمية المعروضة.", ans: true },
+        { q: "المرونة هي درجة استجابة المتغير التابع للمتغير المستقل.", ans: true },
+        { q: "تشير مرونة العرض إلى درجة استجابة الكمية المطلوبة نتيجة لتغيرات الثمن.", ans: false },
+        { q: "مرونة الطلب بالنسبة للثمن تعرف بمرونة الطلب السعرية.", ans: true },
+        { q: "يعتبر الطلب العديم واللانهائي المرونة من الحالات الشائعة الحدوث في الواقع.", ans: false },
+        { q: "مدى حساسية الكمية المطلوبة نتيجة للتغير في الدخل تعرف بالمرونة الدخلية.", ans: true },
+        { q: "المرونة مسألة نسبية تختلف من شخص إلى آخر ومن طبقة اجتماعية لأخرى.", ans: true },
+        { q: "كلما توافرت بدائل للسلعة كان الطلب عليها أكثر مرونة (مرن).", ans: true },
+        { q: "لا تؤثر نسبة ما ينفقه المستهلك من دخله على السلعة في تحديد مرونة الطلب عليها.", ans: false },
+        { q: "السلع والخدمات الضرورية يكون الطلب عليها قليل المرونة.", ans: true },
+        { q: "كلما كان للسلعة استعمال واحد كان الطلب عليها كبير المرونة.", ans: false },
+        { q: "لا يعد عامل الزمن من العوامل المؤثرة في مرونة الطلب.", ans: false },
+        { q: "تتناسب حصيلة الضرائب عكسياً مع درجة مرونة الطلب فتنخفض بارتفاعها والعكس صحيح.", ans: true },
+        { q: "مرونة العرض تقيس التغير النسبي وليس التغير المطلق.", ans: true },
+        { q: "العرض المرن تبلغ قيمة معامل المرونة فيه ما لا نهاية.", ans: false },
+        { q: "العرض كبير المرونة قيمة معامل المرونة به أكبر من الواحد الصحيح.", ans: true },
+        { q: "قيمة معامل المرونة تساوي الواحد الصحيح في العرض غير المرن.", ans: false },
+        { q: "إذا كانت قيمة معامل مرونة العرض أقل من الواحد يكون العرض غير مرن.", ans: true },
+        { q: "معامل مرونة العرض يساوي صفر عندما يكون العرض عديم المرونة.", ans: true },
+        { q: "العرض المرن يعطي للبائعين سلطة كبيرة في تحديد الثمن.", ans: false },
+        { q: "تقلبات الأثمان شديدة في العرض المرن ومحدودة في غير المرن.", ans: false },
+        { q: "إذا كانت المرونة لانهائية يستطيع المنتجين إلقاء الضريبة كلها على المشتري.", ans: true }
+    ];
+
+    const mcqQuestions = [
+        { q: "يبحث علم ...... في الاستخدام الأمثل للموارد الاقتصادية المحدودة لإشباع الحاجات غير المحدودة.", opts: ["الاجتماع", "النفس", "الاقتصاد", "الإحصاء"], ans: 2 },
+        { q: "علم .......... يستطيع أن يوفر للاقتصادي التجارب المختلفة التي مرت بها الأمم السابقة.", opts: ["النفس", "الإحصاء", "التاريخ", "القانون"], ans: 2 },
+        { q: ".......... هو الأداة التنظيمية التي يرجع إليها المشرع لوضع القواعد العامة الملزمة في شتى المجالات ومنها الميدان الاقتصادي.", opts: ["القانون", "التاريخ", "العرف", "لا شيء مما سبق"], ans: 0 },
+        { q: "يهتم الاقتصاد ..... بدراسة سلوك الكيانات الفردية (الفرد - الأسرة - المنشأة - الأسواق).", opts: ["الكلي", "الجزئي", "المالي", "الدولي"], ans: 1 },
+        { q: "يهتم الاقتصاد ..... بدراسة اقتصاديات الدول ويهتم بدراسة متغيرات مثل (التضخم - البطالة).", opts: ["الكلي", "الجزئي", "المالي", "السلوكي"], ans: 0 },
+        { q: "تتمثل المشكلة .... في أي مجتمع في كيفية توزيع الموارد النادرة بين الاستعمالات المختلفة.", opts: ["الاقتصادية", "الثقافية", "الاجتماعية", "الدينية"], ans: 0 },
+        { q: "يعود عجز الموارد الاقتصادية عن إشباع جميع الحاجات الإنسانية إلى ......", opts: ["الندرة النسبية", "انعدام الموارد", "الندرة المطلقة", "لا شيء مما سبق"], ans: 0 },
+        { q: "من خصائص الحاجات الإنسانية أنها ..........", opts: ["متطورة", "متجددة", "متزايدة", "كل ما سبق"], ans: 3 },
+        { q: "السلع ......... هي التي تشبع الحاجات الإنسانية بطريقة مباشرة.", opts: ["الاستهلاكية", "الإنتاجية", "الوسيطة", "لا شيء مما سبق"], ans: 0 },
+        { q: "السلع ......... هي التي تستنفد قدرتها على الإشباع بمجرد استعمالها مرة واحدة.", opts: ["الرأسمالية", "الإنتاجية", "الفانية", "المعمرة"], ans: 2 },
+        { q: "السلع التي تفقد قدرتها على الإشباع تدريجياً نتيجة تكرار استخدامها:", opts: ["الفانية", "غير قابلة للفناء", "المعمرة", "لا شيء مما سبق"], ans: 2 },
+        { q: "السلع ...... التي لا يبذل الإنسان أي جهد أو عناء في سبيل الحصول عليها.", opts: ["الحرة", "الاقتصادية", "الفانية", "الإنتاجية"], ans: 0 },
+        { q: "..... هي رصيد المخزون من السلع الاقتصادية الموجودة في وقت معين سواء في حيازة الفرد أو الجماعة.", opts: ["الدخل", "الثروة", "المنفعة", "الحاجة"], ans: 1 },
+        { q: "النظام ..... هو نظام للإنتاج وتخصيص الموارد وتبادل وتوزيع السلع والخدمات في المجتمع.", opts: ["الاجتماعي", "الاقتصادي", "السياسي", "الثقافي"], ans: 1 },
+        { q: "الاقتصاد ....... يعتمد على العادات والموروثات المتعلقة بمجتمع محدد.", opts: ["التقليدي", "الرأسمالي", "الاشتراكي", "المختلط"], ans: 0 },
+        { q: "يواجه الاقتصاد التقليدي تحديات مثل احتمالية فقدان بعض الموارد بسبب ........", opts: ["تأثيرات المناخ", "زيادة الطلب", "البيروقراطية", "كل ما سبق"], ans: 0 },
+        { q: "يقتصر دور الدولة في النظام الرأسمالي بأنها دولة ............", opts: ["متدخلة", "حارسة", "منتجة", "مستهلكة"], ans: 1 },
+        { q: "من أهم عناصر النظام الاقتصادي الرأسمالي ...........", opts: ["الملكية الفردية", "المنافسة", "حرية الأسعار", "كل ما سبق"], ans: 3 },
+        { q: "من عيوب النظام الاقتصادي الرأسمالي نمو ظاهرة ..........", opts: ["الاحتكار", "المنافسة", "الاستثمار", "الإنتاج"], ans: 0 },
+        { q: "الملكية الجماعية لوسائل الإنتاج سمة للنظام .........", opts: ["الرأسمالي", "الاشتراكي", "المختلط", "الإسلامي"], ans: 1 },
+        { q: "يركز النظام ....... على تلبية احتياجات المجتمع المباشرة وليس فقط الربح.", opts: ["الرأسمالي", "المختلط", "الاشتراكي", "الإسلامي"], ans: 2 },
+        { q: "من عيوب النظام الاقتصادي الاشتراكي ...........", opts: ["البيروقراطية", "قلة المنافسة", "انتشار الفساد", "كل ما سبق"], ans: 3 },
+        { q: "العلاقة بين سعر السلعة والكمية المطلوبة منها علاقة ........", opts: ["طردية", "عكسية", "ثابتة", "لا توجد علاقة"], ans: 1 },
+        { q: "يُعرف منحنى ........ بأنه رسم بياني يوضح العلاقة بين الكميات المطلوبة وأسعارها.", opts: ["الطلب", "العرض", "الإنتاج", "التوازن"], ans: 0 },
+        { q: "ارتفاع دخل المستهلك يجعل منحنى الطلب ينتقل ........", opts: ["يساراً", "للأسفل", "يميناً", "للأعلى"], ans: 2 },
+        { q: "السلع ........ خاصة بالمستهلكين من أصحاب الدخول المرتفعة ويطلبونها بغرض المباهاة.", opts: ["البديلة", "الرديئة", "الحرة", "التفاخرية"], ans: 3 },
+        { q: "العلاقة بين الدخل النقدي والطلب على السلعة علاقة .......", opts: ["طردية", "عكسية", "ثابتة", "لا توجد علاقة"], ans: 0 },
+        { q: "السلع ........ هي التي يمكن الاستغناء عن إحداهما بالأخرى.", opts: ["المكملة", "البديلة", "الكمالية", "الضرورية"], ans: 1 },
+        { q: "العلاقة بين سعر السلعة والكمية المعروضة منها علاقة ........", opts: ["طردية", "عكسية", "ثابتة", "لا توجد علاقة"], ans: 0 },
+        { q: "أي تحرك على منحنى العرض يكون نتيجة لتغير .......", opts: ["الدخل", "السعر", "الأذواق", "المستوى التقني"], ans: 1 },
+        { q: "خفض تكلفة الإنتاج تزيد الكمية المعروضة وتنقل منحنى العرض إلى ......", opts: ["اليسار", "الأسفل", "اليمين", "الأعلى"], ans: 2 },
+        { q: "زيادة الضرائب تؤدي إلى انتقال منحنى العرض نحو ......", opts: ["اليسار", "الأسفل", "اليمين", "الأعلى"], ans: 0 },
+        { q: "يلتقي منحنى الطلب مع منحنى العرض عند نقطة ........", opts: ["التضخم", "التوازن", "الركود", "لا شيء مما سبق"], ans: 1 },
+        { q: "من أنواع مرونة الطلب ...........", opts: ["سعرية", "دخلية", "تبادلية", "كل ما سبق"], ans: 3 },
+        { q: "مرونة الطلب ...... تقيس درجة تغير الكمية المطلوبة من سلعة نتيجة تغير ثمنها.", opts: ["الدخلية", "التقاطعية", "السعرية", "التبادلية"], ans: 2 },
+        { q: "مرونة الطلب بالنسبة لأثمان السلع الأخرى يطلق عليها مرونة الطلب .......", opts: ["الدخلية", "التبادلية", "السعرية", "التوازنية"], ans: 1 },
+        { q: "الطلب ....... لا يؤدي إلى أي تغيير في الكمية المطلوبة نتيجة حدوث أي تغير في سعر السلعة.", opts: ["المرن", "عديم المرونة", "غير المرن", "لانهائي المرونة"], ans: 1 },
+        { q: "الطلب ...... يشير إلى حدوث تغير بسيط في الثمن يؤدي إلى تغير غير محدود في الطلب.", opts: ["المرن", "عديم المرونة", "غير المرن", "لانهائي المرونة"], ans: 3 },
+        { q: "الطلب ..... وتكون المرونة فيه أكبر من الواحد الصحيح.", opts: ["المرن", "غير المرن", "متكافئ المرونة", "عديم المرونة"], ans: 0 },
+        { q: "الطلب ......... هو الذي يكون فيه معامل المرونة مساوياً للواحد الصحيح.", opts: ["كبير المرونة", "المرن", "متكافئ المرونة", "غير مرن"], ans: 2 },
+        { q: "التغير في الثمن يؤدي إلى تغير بنسبة أقل في الكمية المطلوبة يعرف بالطلب .......", opts: ["كبير المرونة", "المرن", "متكافئ المرونة", "الغير مرن"], ans: 3 },
+        { q: "إذا لم تتوافر بدائل للسلعة كانت مرونة الطلب على هذه السلعة .........", opts: ["صغيرة", "كبيرة", "لانهائية", "متكافئة"], ans: 0 },
+        { q: "السلع والخدمات الكمالية يكون الطلب عليها ....... المرونة.", opts: ["كبير", "صغير", "عديم", "متكافئ"], ans: 0 },
+        { q: "كلما كانت السلعة متعددة الاستعمال كان الطلب عليها .......", opts: ["غير مرن", "عديم المرونة", "مرن", "لانهائي المرونة"], ans: 2 },
+        { q: "سلطة المنتج في تحديد الثمن تكون قليلة إذا كان الطلب على السلعة .......", opts: ["عديم المرونة", "مرن", "غير مرن", "لانهائي المرونة"], ans: 1 },
+        { q: "سلطة المنتج في تحديد الثمن تكون كبيرة إذا كان الطلب على السلعة .......", opts: ["عديم المرونة", "مرن", "غير مرن", "لانهائي المرونة"], ans: 2 },
+        { q: "إذا رفع الثمن بمعرفة المنتجين في حالة الطلب المرن يترتب عليه ...... في الإيراد الكلي.", opts: ["انخفاض", "زيادة", "ثبات", "عدم تغير"], ans: 0 },
+        { q: "تقيس مرونة ....... مدى الاستجابة في زيادة إنتاج سلعة معينة وعرضها نتيجة لزيادة ثمنها.", opts: ["الطلب", "العرض", "الدخل", "الإنتاج"], ans: 1 },
+        { q: "أي مما يلي من أشكال مرونة العرض .......", opts: ["مرن", "غير مرن", "لانهائي المرونة", "كل ما سبق"], ans: 3 },
+        { q: "العرض ..... حيث أي تغير طفيف في الثمن يؤدي إلى تغير لانهائي في الكمية المعروضة.", opts: ["المرن", "الغير مرن", "لانهائي المرونة", "متكافئ المرونة"], ans: 2 },
+        { q: "العرض ....... حيث تغير الثمن بنسبة معينة يحدث تغير في الكمية المعروضة بنفس النسبة.", opts: ["المرن", "الغير مرن", "لانهائي المرونة", "متكافئ المرونة"], ans: 3 },
+        { q: "العرض ..... حيث تغير الثمن بنسبة معينة يؤدي إلى تغير الكمية المعروضة بنسبة أقل.", opts: ["المرن", "الغير مرن", "كبير المرونة", "متكافئ المرونة"], ans: 1 },
+        { q: "يعرف العرض ........ أن أي تغير في الثمن لا يترتب عليه تغيير في الكمية المعروضة.", opts: ["عديم المرونة", "المرن", "كبير المرونة", "لانهائي المرونة"], ans: 0 },
+        { q: "العرض ....... حيث تكون سلطة البائعين في تحديد الثمن محدودة.", opts: ["المرن", "الغير مرن", "عديم المرونة", "كبير المرونة"], ans: 1 },
+        { q: "لا يستطيع المنتجين إلقاء عبء الضريبة على المشتري في العرض .......", opts: ["عديم المرونة", "المرن", "الغير مرن", "لانهائي المرونة"], ans: 0 },
+        { q: "إذا كان العرض ....... قل نصيب المنتج من عبء الضريبة وزاد نصيب المشتري منها.", opts: ["مرن", "غير مرن", "عديم المرونة", "متكافئ المرونة"], ans: 0 },
+        { q: "إذا كان العرض ..... يرفع نصيب البائع من الضريبة ويقلل نصيب المشتري منها.", opts: ["مرن", "غير مرن", "كبير المرونة", "عديم المرونة"], ans: 1 }
+    ];
+
+    let allQuestions = [];
+    let score = 0;
+    let answered = 0;
+
+    function buildAllQuestions() {
+        allQuestions = [
+            ...tfQuestions.map(item => ({ type: 'tf', ...item })),
+            ...mcqQuestions.map(item => ({ type: 'mcq', ...item }))
+        ];
+    }
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function toggleTheme() {
+        document.body.classList.toggle('dark-mode');
+        const isDark = document.body.classList.contains('dark-mode');
+        document.getElementById('themeBtn').innerText = isDark ? '☀️ الوضع النهاري' : '🌙 الوضع الليلي';
+    }
+
+    function renderAllQuestions() {
+        const container = document.getElementById('questions-container');
+        const letters = ['أ', 'ب', 'ج', 'د'];
+
+        container.innerHTML = allQuestions.map((item, idx) => {
+            if (item.type === 'tf') {
+                return `
+                    <div class="question-card" data-text="${item.q}">
+                        <div class="card-top">
+                            <span class="q-num">سؤال ${idx + 1}</span>
+                            <span class="q-type-badge">صح أو خطأ</span>
+                        </div>
+                        <div class="q-text">${item.q}</div>
+                        <div class="options-grid">
+                            <button class="option-btn" onclick="checkTF(this, ${idx}, true)">صح</button>
+                            <button class="option-btn" onclick="checkTF(this, ${idx}, false)">خطأ</button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                return `
+                    <div class="question-card" data-text="${item.q} ${item.opts.join(' ')}">
+                        <div class="card-top">
+                            <span class="q-num">سؤال ${idx + 1}</span>
+                            <span class="q-type-badge">اختر الإجابة</span>
+                        </div>
+                        <div class="q-text">${item.q}</div>
+                        <div class="options-grid">
+                            ${item.opts.map((opt, optIdx) => `
+                                <button class="option-btn" onclick="checkMCQ(this, ${idx}, ${optIdx})">${letters[optIdx]}- ${opt}</button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+        }).join('');
+    }
+
+    function checkTF(btn, idx, userAns) {
+        const parent = btn.parentElement;
+        const buttons = parent.querySelectorAll('.option-btn');
+        const correctAns = allQuestions[idx].ans;
+
+        buttons.forEach(b => b.disabled = true);
+        answered++;
+
+        if (userAns === correctAns) {
+            btn.classList.add('correct');
+            score++;
+        } else {
+            btn.classList.add('wrong');
+            buttons[correctAns ? 0 : 1].classList.add('correct');
+        }
+        updateStats();
+    }
+
+    function checkMCQ(btn, idx, userAns) {
+        const parent = btn.parentElement;
+        const buttons = parent.querySelectorAll('.option-btn');
+        const correctAns = allQuestions[idx].ans;
+
+        buttons.forEach(b => b.disabled = true);
+        answered++;
+
+        if (userAns === correctAns) {
+            btn.classList.add('correct');
+            score++;
+        } else {
+            btn.classList.add('wrong');
+            buttons[correctAns].classList.add('correct');
+        }
+        updateStats();
+    }
+
+    function updateStats() {
+        document.getElementById('score').innerText = score;
+        document.getElementById('answered').innerText = answered;
+    }
+
+    function filterQuestions() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        document.querySelectorAll('.question-card').forEach(card => {
+            const text = card.getAttribute('data-text').toLowerCase();
+            card.style.display = text.includes(query) ? 'block' : 'none';
+        });
+    }
+
+    function resetAndShuffle() {
+        score = 0;
+        answered = 0;
+        updateStats();
+        shuffleArray(allQuestions);
+        renderAllQuestions();
+        filterQuestions();
+    }
+
+    buildAllQuestions();
+    shuffleArray(allQuestions);
+    renderAllQuestions();
+</script>
+
+</body>
+</html>
